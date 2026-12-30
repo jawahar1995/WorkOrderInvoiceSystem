@@ -1,0 +1,14 @@
+import { Router } from 'express';
+import * as customers from '../controllers/customers.js';
+import * as orders from '../controllers/workOrders.js';
+import * as invoices from '../controllers/invoices.js';
+const r = Router();
+r.route('/customers').get(customers.list).post(customers.create);
+r.route('/work-orders').get(orders.list).post(orders.create);
+r.put('/work-orders/:id', orders.updateStatus);
+r.post('/work-orders/:id/invoice', invoices.generate);
+r.get('/invoices', invoices.list);
+r.get('/invoices/:id', invoices.get);
+r.get('/invoices/:id/pdf', invoices.pdf);
+r.post('/invoices/:id/send-email', invoices.email);
+export default r;
