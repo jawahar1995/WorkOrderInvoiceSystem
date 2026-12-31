@@ -3,7 +3,7 @@ import { Users, Plus, Search, Copy, CheckCircle2 } from 'lucide-react';
 import api from '../services/api.js';
 import useData from '../components/useData.js';
 import Table from '../components/Table.jsx';
-import './css/customers.css';
+import './css/Customers.css';
 
 const fields = [
   ['customerName', 'Customer name', 'text', 'e.g. Kumar Traders'],

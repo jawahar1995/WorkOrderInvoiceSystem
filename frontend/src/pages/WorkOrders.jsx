@@ -11,7 +11,7 @@ import {
 import api, { money } from '../services/api.js';
 import useData from '../components/useData.js';
 import Table from '../components/Table.jsx';
-import './css/work-orders.css';
+import './css/WorkOrders.css';
 
 const pill = (status) => <span className={`pill ${status}`}>{status}</span>;
 

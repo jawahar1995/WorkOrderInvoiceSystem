@@ -13,7 +13,7 @@ import useData from '../components/useData.js';
 import Table from '../components/Table.jsx';
 import { LineChart, Donut } from '../components/Charts.jsx';
 import { money } from '../services/api.js';
-import './css/dashboard.css';
+import './css/Dashboard.css';
 
 const date = (d) =>
   new Date(d).toLocaleDateString('en-GB').replaceAll('/', '-');
