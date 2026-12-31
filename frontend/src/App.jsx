@@ -56,7 +56,7 @@ export default function App() {
           <div className="brand-text">
             <strong>Work Order &amp;</strong>
             <span>
-              Invoice <em>Studio</em>
+              Invoice <em>System</em>
             </span>
           </div>
 
