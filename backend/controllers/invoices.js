@@ -33,8 +33,12 @@ export async function pdf(req, res) {
 }
 export async function email(req, res) {
   const inv = await find(req.params.id);
-  console.log("inv", inv);
-  try { await sendInvoice(inv); }
-  catch (e) { console.error(e); throw fail(502, 'Email failed. Check the SMTP settings.'); }
-  res.json({ message: 'Email sent' });
+  try {
+    await sendInvoice(inv);
+  } catch (e) {
+    if (e.status) throw e;
+    console.error('Invoice email delivery failed:', e.message);
+    throw fail(502, 'Invoice email could not be sent. Check SMTP settings and try again.');
+  }
+  res.json({ message: `Invoice sent to ${inv.customerId.email}` });
 }

@@ -7,15 +7,16 @@ import {
   CheckCircle2,
   LoaderCircle,
 } from 'lucide-react';
-import api, { money } from '../services/api.js';
+import api, { errorText, money } from '../services/api.js';
 import useData from '../components/useData.js';
 import Table from '../components/Table.jsx';
 import '../css/Invoices.css';
 
 export default function Invoices() {
-  const { data, message, run } = useData('/invoices');
+  const { data, message } = useData('/invoices');
   const [query, setQuery] = useState('');
   const [sendingId, setSendingId] = useState(null);
+  const [emailFeedback, setEmailFeedback] = useState(null);
   const [downloadingId, setDownloadingId] = useState(null);
   const [downloadedId, setDownloadedId] = useState(null);
   const [downloadError, setDownloadError] = useState('');
@@ -37,10 +38,22 @@ export default function Invoices() {
     );
   }, [data, query]);
 
-  const handleSendEmail = async (id) => {
-    setSendingId(id);
+  const handleSendEmail = async (invoice) => {
+    setSendingId(invoice._id);
+    setEmailFeedback(null);
     try {
-      await run(() => api.post(`/invoices/${id}/send-email`), 'Email sent');
+      const response = await api.post(`/invoices/${invoice._id}/send-email`);
+      setEmailFeedback({
+        id: invoice._id,
+        success: true,
+        message: response.data.message || 'Invoice email sent',
+      });
+    } catch (error) {
+      setEmailFeedback({
+        id: invoice._id,
+        success: false,
+        message: errorText(error),
+      });
     } finally {
       setSendingId(null);
     }
@@ -179,12 +192,24 @@ export default function Invoices() {
                 <button
                   type="button"
                   className="btn-mail"
-                  disabled={sendingId === i._id}
-                  onClick={() => handleSendEmail(i._id)}
+                  disabled={sendingId !== null}
+                  onClick={() => handleSendEmail(i)}
                 >
-                  <Mail size={14} />
+                  {sendingId === i._id ? (
+                    <LoaderCircle className="spin" size={14} />
+                  ) : (
+                    <Mail size={14} />
+                  )}
                   {sendingId === i._id ? 'Sending...' : 'Send email'}
                 </button>
+                {emailFeedback?.id === i._id && (
+                  <span
+                    className={`email-feedback ${emailFeedback.success ? 'success' : 'error'}`}
+                    role={emailFeedback.success ? 'status' : 'alert'}
+                  >
+                    {emailFeedback.message}
+                  </span>
+                )}
               </div>,
             ])}
           />

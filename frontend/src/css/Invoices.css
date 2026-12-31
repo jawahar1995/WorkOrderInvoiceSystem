@@ -212,9 +212,26 @@
 }
 
 .row-actions {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
+}
+
+.email-feedback {
+  flex-basis: 100%;
+  max-width: 240px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.email-feedback.success {
+  color: #15803d;
+}
+
+.email-feedback.error {
+  color: #b91c1c;
 }
 
 .btn-pdf,
