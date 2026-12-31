@@ -5,6 +5,7 @@ import {
   Download,
   Mail,
   CheckCircle2,
+  LoaderCircle,
 } from 'lucide-react';
 import api, { money } from '../services/api.js';
 import useData from '../components/useData.js';
@@ -15,6 +16,9 @@ export default function Invoices() {
   const { data, message, run } = useData('/invoices');
   const [query, setQuery] = useState('');
   const [sendingId, setSendingId] = useState(null);
+  const [downloadingId, setDownloadingId] = useState(null);
+  const [downloadedId, setDownloadedId] = useState(null);
+  const [downloadError, setDownloadError] = useState('');
 
   const summary = useMemo(() => {
     const subtotal = data.reduce((sum, i) => sum + (Number(i.subtotal) || 0), 0);
@@ -39,6 +43,33 @@ export default function Invoices() {
       await run(() => api.post(`/invoices/${id}/send-email`), 'Email sent');
     } finally {
       setSendingId(null);
+    }
+  };
+
+  const handleDownload = async (invoice) => {
+    setDownloadingId(invoice._id);
+    setDownloadedId(null);
+    setDownloadError('');
+
+    try {
+      const response = await api.get(`/invoices/${invoice._id}/pdf`, {
+        responseType: 'blob',
+      });
+      const url = window.URL.createObjectURL(response.data);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${invoice.invoiceNumber || 'invoice'}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+      setDownloadedId(invoice._id);
+    } catch (error) {
+      setDownloadError(
+        error.response?.data?.message || 'Could not download the invoice PDF'
+      );
+    } finally {
+      setDownloadingId(null);
     }
   };
 
@@ -76,6 +107,12 @@ export default function Invoices() {
         <p className="status-msg" role="status">
           <CheckCircle2 size={16} />
           <span>{message}</span>
+        </p>
+      )}
+
+      {downloadError && (
+        <p className="status-msg error" role="alert">
+          <span>{downloadError}</span>
         </p>
       )}
 
@@ -119,15 +156,26 @@ export default function Invoices() {
                 {money(i.grandTotal)}
               </strong>,
               <div key="actions" className="row-actions">
-                <a
-                  className="btn-pdf"
-                  href={`/api/invoices/${i._id}/pdf`}
-                  target="_blank"
-                  rel="noreferrer"
+                <button
+                  type="button"
+                  className={`btn-pdf ${downloadedId === i._id ? 'downloaded' : ''}`}
+                  disabled={downloadingId === i._id}
+                  onClick={() => handleDownload(i)}
+                  aria-label={`Download PDF for invoice ${i.invoiceNumber}`}
                 >
-                  <Download size={14} />
-                  Download PDF
-                </a>
+                  {downloadingId === i._id ? (
+                    <LoaderCircle className="spin" size={14} />
+                  ) : downloadedId === i._id ? (
+                    <CheckCircle2 size={14} />
+                  ) : (
+                    <Download size={14} />
+                  )}
+                  {downloadingId === i._id
+                    ? 'Preparing...'
+                    : downloadedId === i._id
+                      ? 'Downloaded'
+                      : 'Download PDF'}
+                </button>
                 <button
                   type="button"
                   className="btn-mail"

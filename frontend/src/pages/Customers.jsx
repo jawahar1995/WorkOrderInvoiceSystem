@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Users, Plus, Search, Copy, CheckCircle2 } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { Users, Plus, Search, Copy, CheckCircle2, Pencil, Trash2 } from 'lucide-react';
 import api from '../services/api.js';
 import useData from '../components/useData.js';
 import Table from '../components/Table.jsx';
@@ -19,6 +19,26 @@ export default function Customers() {
   const [submitting, setSubmitting] = useState(false);
   const [customerAddr, setCustomerAddr] = useState('');
   const [billingAddr, setBillingAddr] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const formRef = useRef(null);
+
+  const resetForm = () => {
+    formRef.current?.reset();
+    setEditingId(null);
+    setCustomerAddr('');
+    setBillingAddr('');
+  };
+
+  const startEdit = (customer) => {
+    setEditingId(customer._id);
+    setCustomerAddr(customer.customerAddress || '');
+    setBillingAddr(customer.billingAddress || '');
+    const { elements } = formRef.current;
+    elements.customerName.value = customer.customerName || '';
+    elements.email.value = customer.email || '';
+    elements.phone.value = customer.phone || '';
+    formRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
 
   const submit = async (e) => {
     e.preventDefault();
@@ -26,17 +46,25 @@ export default function Customers() {
     setSubmitting(true);
     try {
       const ok = await run(
-        () => api.post('/customers', Object.fromEntries(new FormData(form))),
-        'Customer saved'
+        () =>
+          editingId
+            ? api.put(`/customers/${editingId}`, Object.fromEntries(new FormData(form)))
+            : api.post('/customers', Object.fromEntries(new FormData(form))),
+        editingId ? 'Customer updated' : 'Customer saved'
       );
-      if (ok) {
-        form.reset();
-        setCustomerAddr('');
-        setBillingAddr('');
-      }
+      if (ok) resetForm();
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const removeCustomer = async (customer) => {
+    if (!window.confirm(`Delete ${customer.customerName}?`)) return;
+    await run(
+      () => api.delete(`/customers/${customer._id}`),
+      'Customer deleted'
+    );
+    if (editingId === customer._id) resetForm();
   };
 
   const filtered = useMemo(() => {
@@ -66,10 +94,10 @@ export default function Customers() {
 
       <section className="card form-card" aria-label="Add customer">
         <div className="card-head">
-          <h2>New customer</h2>
+          <h2>{editingId ? 'Edit customer' : 'New customer'}</h2>
         </div>
 
-        <form className="customer-form" onSubmit={submit}>
+        <form ref={formRef} className="customer-form" onSubmit={submit}>
           <div className="form-grid">
             {fields.map(([name, label, type, placeholder]) => {
               const isAddr = name === 'customerAddress' || name === 'billingAddress';
@@ -128,10 +156,21 @@ export default function Customers() {
             ) : (
               <span />
             )}
-            <button type="submit" className="btn-primary" disabled={submitting}>
-              <Plus size={17} strokeWidth={2.4} />
-              {submitting ? 'Saving...' : 'Save customer'}
-            </button>
+            <div className="customer-form-actions">
+              {editingId && (
+                <button type="button" className="btn-cancel" onClick={resetForm}>
+                  Cancel
+                </button>
+              )}
+              <button type="submit" className="btn-primary" disabled={submitting}>
+                <Plus size={17} strokeWidth={2.4} />
+                {submitting
+                  ? 'Saving...'
+                  : editingId
+                    ? 'Update customer'
+                    : 'Save customer'}
+              </button>
+            </div>
           </div>
         </form>
       </section>
@@ -158,8 +197,29 @@ export default function Customers() {
                 ? 'No customers match your search.'
                 : 'No customers yet. Add one above.'
             }
-            head={['Name', 'Email', 'Phone']}
-            rows={filtered.map((c) => [c._id, c.customerName, c.email, c.phone])}
+            head={['Name', 'Email', 'Phone', 'Actions']}
+            rows={filtered.map((c) => [
+              c._id,
+              c.customerName,
+              c.email,
+              c.phone,
+              <div className="customer-actions">
+                <button
+                  type="button"
+                  className="btn-action edit"
+                  onClick={() => startEdit(c)}
+                >
+                  <Pencil size={14} /> Edit
+                </button>
+                <button
+                  type="button"
+                  className="btn-action delete"
+                  onClick={() => removeCustomer(c)}
+                >
+                  <Trash2 size={14} /> Delete
+                </button>
+              </div>,
+            ])}
           />
         </div>
       </section>

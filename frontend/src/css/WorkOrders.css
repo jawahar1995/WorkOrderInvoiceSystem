@@ -367,6 +367,17 @@
   background: #d1fae5;
 }
 
+.btn-action.delete {
+  background: #ffffff;
+  color: #dc2626;
+  border-color: #fecaca;
+}
+
+.btn-action.delete:hover {
+  background: #fef2f2;
+  border-color: #f87171;
+}
+
 @media (max-width: 768px) {
   .form-grid {
     grid-template-columns: 1fr;

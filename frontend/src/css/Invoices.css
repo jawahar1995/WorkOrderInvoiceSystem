@@ -103,6 +103,12 @@
   align-self: flex-start;
 }
 
+.status-msg.error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
 /* Card & Search */
 .card {
   background: #ffffff;
@@ -224,16 +230,45 @@
   cursor: pointer;
   text-decoration: none;
   transition: background 0.15s ease, border-color 0.15s ease;
+  border: none;
 }
 
 .btn-pdf {
-  background: #eff6ff;
-  color: #0b72f0;
-  border: 1px solid #bfdbfe;
+  min-width: 116px;
+  justify-content: center;
+  background: linear-gradient(135deg, #2563eb 0%, #0b72f0 100%);
+  color: #ffffff;
+  border: 1px solid #1d4ed8;
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.18);
 }
 
-.btn-pdf:hover {
-  background: #dbeafe;
+.btn-pdf:hover:not(:disabled) {
+  /* background: linear-gradient(135deg, #1d4ed8 0%, #095ec7 100%); */
+  box-shadow: 0 7px 16px rgba(37, 99, 235, 0.24);
+  transform: translateY(-1px);
+}
+
+.btn-pdf:disabled {
+  opacity: 0.72;
+  cursor: wait;
+  box-shadow: none;
+}
+
+.btn-pdf.downloaded {
+  background: #ecfdf5;
+  color: #15803d;
+  border-color: #a7f3d0;
+  box-shadow: none;
+}
+
+.spin {
+  animation: invoice-spin 0.8s linear infinite;
+}
+
+@keyframes invoice-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .btn-mail {

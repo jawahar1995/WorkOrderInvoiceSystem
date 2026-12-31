@@ -194,6 +194,62 @@
   cursor: not-allowed;
 }
 
+.customer-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-cancel {
+  height: 42px;
+  padding: 0 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.customer-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.btn-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-action.edit:hover {
+  border-color: #93c5fd;
+  color: #0b72f0;
+  background: #eff6ff;
+}
+
+.btn-action.delete {
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+.btn-action.delete:hover {
+  background: #fef2f2;
+  border-color: #f87171;
+}
+
 /* Search & Table */
 .search-box {
   position: relative;

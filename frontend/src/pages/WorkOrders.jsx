@@ -7,6 +7,7 @@ import {
   FilePlus2,
   MapPin,
   Pencil,
+  Trash2,
 } from 'lucide-react';
 import api, { money } from '../services/api.js';
 import useData from '../components/useData.js';
@@ -78,6 +79,15 @@ export default function WorkOrders() {
     );
     if (ok) resetForm();
     setSubmitting(false);
+  };
+
+  const removeOrder = async (order) => {
+    if (!window.confirm(`Delete work order ${order.woNumber || ''}?`)) return;
+    const ok = await run(
+      () => api.delete(`/work-orders/${order._id}`),
+      'Work order deleted'
+    );
+    if (ok && editingId === order._id) resetForm();
   };
 
   const action = (o) => {
@@ -317,13 +327,22 @@ export default function WorkOrders() {
               pill(o.status),
               <>
                 {!invoiced.has(o._id) && (
-                  <button
-                    type="button"
-                    className="btn-action"
-                    onClick={() => startEdit(o)}
-                  >
-                    <Pencil size={14} /> Edit
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="btn-action"
+                      onClick={() => startEdit(o)}
+                    >
+                      <Pencil size={14} /> Edit
+                    </button>{' '}
+                    <button
+                      type="button"
+                      className="btn-action delete"
+                      onClick={() => removeOrder(o)}
+                    >
+                      <Trash2 size={14} /> Delete
+                    </button>{' '}
+                  </>
                 )}{' '}
                 {action(o)}
               </>,
