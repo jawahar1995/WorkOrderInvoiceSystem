@@ -103,11 +103,13 @@ export default function Dashboard() {
 
   return (
     <div className="dashboard">
-      {error && (
-        <p className="dash-error" role="alert">
-          {error}
-        </p>
-      )}
+      <div className="dashboard-alert">
+        {error && (
+          <p className="dash-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
 
       {/* Top KPI Cards */}
       <section className="stats" aria-label="Key metrics">

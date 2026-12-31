@@ -1,8 +1,10 @@
 .wo-page {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 4px 0 24px;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .page-head {
@@ -60,6 +62,26 @@
   box-shadow: 0 6px 22px rgba(15, 23, 42, 0.045);
   padding: 20px 22px;
   min-width: 0;
+}
+
+.wo-page .form-card {
+  flex: 0 0 auto;
+  padding: 14px 18px;
+}
+
+.wo-page .table-card {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: 14px 18px;
+}
+
+.wo-page .table-scroll {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
 }
 
 .card-head {
@@ -380,17 +402,100 @@
 
 @media (max-width: 768px) {
   .form-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .field-span-2 {
-    grid-column: span 1;
+    grid-column: span 2;
   }
 
   .table-controls,
-  .filter-select,
-  .search-box,
-  .btn-primary {
+  .search-box {
     width: 100%;
+  }
+
+  .wo-page .form-card,
+  .wo-page .table-card {
+    padding: 12px;
+  }
+
+  .wo-page .form-actions {
+    margin-top: 12px;
+  }
+
+  .wo-page .btn-primary {
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 420px) {
+  .wo-page .page-head p {
+    display: none;
+  }
+
+  .wo-page .field input,
+  .wo-page .field select {
+    padding: 0 9px;
+    font-size: 0.82rem;
+  }
+
+  .wo-page .table-head {
+    align-items: flex-start;
+  }
+
+  .wo-page .table-controls {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 6px;
+  }
+
+  .wo-page .filter-select,
+  .wo-page .search-box {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .wo-page .search-box input {
+    padding-right: 6px;
+    font-size: 0.76rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .wo-page {
+    gap: 8px;
+  }
+
+  .wo-page .form-card {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .wo-page .form-card,
+  .wo-page .table-card {
+    padding: 10px 12px;
+  }
+
+  .wo-page .card-head {
+    margin-bottom: 8px;
+  }
+
+  .wo-page .form-grid {
+    gap: 8px 12px;
+  }
+
+  .wo-page .field {
+    gap: 3px;
+  }
+
+  .wo-page .field input,
+  .wo-page .field select {
+    height: 36px;
+  }
+
+  .wo-page .form-actions {
+    margin-top: 8px;
   }
 }

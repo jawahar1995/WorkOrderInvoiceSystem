@@ -311,7 +311,7 @@
 
 @media (max-width: 640px) {
   .stats {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
   .card {
@@ -323,5 +323,253 @@
   }
   .stat-value {
     font-size: 1.55rem;
+  }
+}
+
+.dashboard {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 0.95fr) minmax(0, 1.05fr);
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+.dashboard-alert {
+  min-height: 0;
+}
+
+.dashboard .stats {
+  gap: 12px;
+  min-height: 0;
+}
+
+.dashboard .stat {
+  padding: 14px 16px 22px;
+}
+
+.dashboard .row {
+  min-height: 0;
+  gap: 12px;
+}
+
+.dashboard .row.charts {
+  grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+}
+
+.dashboard .row.tables {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.dashboard .card {
+  min-height: 0;
+  overflow: hidden;
+  padding: 14px 16px;
+}
+
+.dashboard .chart-body {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dashboard .chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.dashboard .table-scroll {
+  min-height: 0;
+  overflow: auto;
+}
+
+.dashboard .donutRow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+
+.dashboard .donut {
+  display: grid;
+  flex: 0 1 150px;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+.dashboard .donut > div {
+  display: grid;
+  width: 64%;
+  aspect-ratio: 1;
+  place-content: center;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #64748b;
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+.dashboard .donut > div b {
+  color: #0f172a;
+  font-size: 1.1rem;
+}
+
+.dashboard .donutRow ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: #475569;
+  font-size: 0.78rem;
+}
+
+.dashboard .donutRow li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dashboard .donutRow li i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+@media (max-width: 640px) {
+  .dashboard {
+    grid-template-rows: auto auto minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 8px;
+  }
+
+  .dashboard .stats,
+  .dashboard .row {
+    gap: 8px;
+  }
+
+  .dashboard .stat {
+    padding: 10px 11px 16px;
+  }
+
+  .dashboard .stat-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .dashboard .stat-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .dashboard .stat-value {
+    font-size: 1.2rem;
+  }
+
+  .dashboard .stat-label {
+    font-size: 0.68rem;
+  }
+
+  .dashboard .card {
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .dashboard .card-head {
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .dashboard .card-head h2 {
+    font-size: 0.82rem;
+  }
+
+  .dashboard .card-title {
+    gap: 5px;
+  }
+
+  .dashboard .card-title-icon svg {
+    width: 14px;
+  }
+
+  .dashboard .range-select {
+    max-width: 92px;
+    padding: 5px 16px 5px 7px;
+    font-size: 0.65rem;
+    background-position: calc(100% - 9px) 52%, calc(100% - 5px) 52%;
+  }
+
+  .dashboard .donutRow {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .dashboard .donut {
+    flex-basis: 88px;
+    max-width: 88px;
+  }
+
+  .dashboard .donutRow ul {
+    grid-template-columns: repeat(3, auto);
+    gap: 4px;
+    font-size: 0.58rem;
+  }
+
+  .dashboard .donutRow li {
+    gap: 3px;
+  }
+
+  .dashboard .donutRow li i {
+    width: 6px;
+    height: 6px;
+  }
+
+  .dashboard .table-scroll table {
+    min-width: 420px;
+    font-size: 0.7rem;
+  }
+
+  .dashboard .table-scroll th,
+  .dashboard .table-scroll td {
+    padding: 7px 6px;
+  }
+
+  .dashboard .view-all {
+    font-size: 0.66rem;
+  }
+}
+
+@media (max-height: 700px) {
+  .dashboard {
+    gap: 8px;
+  }
+
+  .dashboard .stats,
+  .dashboard .row {
+    gap: 8px;
+  }
+
+  .dashboard .stat {
+    padding: 8px 12px 14px;
+  }
+
+  .dashboard .stat-icon {
+    width: 38px;
+    height: 38px;
+  }
+
+  .dashboard .stat-value {
+    font-size: 1.35rem;
+  }
+
+  .dashboard .card {
+    padding: 10px 12px;
+  }
+
+  .dashboard .card-head {
+    margin-bottom: 8px;
   }
 }
