@@ -1,15 +1,147 @@
+import { useMemo, useState } from 'react';
+import {
+  FileText,
+  Search,
+  Download,
+  Mail,
+  CheckCircle2,
+} from 'lucide-react';
 import api, { money } from '../services/api.js';
 import useData from '../components/useData.js';
 import Table from '../components/Table.jsx';
+import './css/invoices.css';
 
 export default function Invoices() {
   const { data, message, run } = useData('/invoices');
-  return (<>
-    <h1>Invoices</h1><p role="status">{message}</p>
-    <Table empty="No invoices yet. Complete a work order, then generate one."
-      head={['Invoice no', 'Customer', 'Subtotal', 'GST (9%)', 'Grand total', 'Actions']}
-      rows={data.map((i) => [i._id, i.invoiceNumber, i.customerId?.customerName, money(i.subtotal), money(i.gst), money(i.grandTotal),
-        <><a href={`/api/invoices/${i._id}/pdf`}>Download PDF</a>{' '}
-          <button onClick={() => run(() => api.post(`/invoices/${i._id}/send-email`), 'Email sent')}>Send email</button></>])} />
-  </>);
+  const [query, setQuery] = useState('');
+  const [sendingId, setSendingId] = useState(null);
+
+  const summary = useMemo(() => {
+    const subtotal = data.reduce((sum, i) => sum + (Number(i.subtotal) || 0), 0);
+    const gst = data.reduce((sum, i) => sum + (Number(i.gst) || 0), 0);
+    const grandTotal = data.reduce((sum, i) => sum + (Number(i.grandTotal) || 0), 0);
+    return { subtotal, gst, grandTotal };
+  }, [data]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return data;
+    return data.filter((i) =>
+      [i.invoiceNumber, i.customerId?.customerName, i.workOrderId?.woNumber]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q))
+    );
+  }, [data, query]);
+
+  const handleSendEmail = async (id) => {
+    setSendingId(id);
+    try {
+      await run(() => api.post(`/invoices/${id}/send-email`), 'Email sent');
+    } finally {
+      setSendingId(null);
+    }
+  };
+
+  return (
+    <div className="invoices-page">
+      <header className="page-head">
+        <div className="page-title">
+          <span className="page-icon">
+            <FileText size={20} strokeWidth={2.2} />
+          </span>
+          <div>
+            <h1>Invoices</h1>
+            <p>Download GST PDFs and email bills to customers.</p>
+          </div>
+        </div>
+        <span className="count-pill">{data.length} invoices</span>
+      </header>
+
+      <section className="summary-strip" aria-label="Invoice totals">
+        <div className="mini-stat">
+          <span>Subtotal</span>
+          <strong>{money(summary.subtotal)}</strong>
+        </div>
+        <div className="mini-stat">
+          <span>GST (9%)</span>
+          <strong>{money(summary.gst)}</strong>
+        </div>
+        <div className="mini-stat highlight">
+          <span>Grand total</span>
+          <strong>{money(summary.grandTotal)}</strong>
+        </div>
+      </section>
+
+      {message && (
+        <p className="status-msg" role="status">
+          <CheckCircle2 size={16} />
+          <span>{message}</span>
+        </p>
+      )}
+
+      <section className="card table-card" aria-label="Invoice list">
+        <div className="card-head table-head">
+          <h2>All invoices</h2>
+          <label className="search-box">
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search invoice no or customer..."
+              aria-label="Search invoices"
+            />
+          </label>
+        </div>
+
+        <div className="table-scroll">
+          <Table
+            empty={
+              query
+                ? 'No invoices match your search.'
+                : 'No invoices yet. Complete a work order, then generate one.'
+            }
+            head={[
+              'Invoice no',
+              'Customer',
+              'Subtotal',
+              'GST (9%)',
+              'Grand total',
+              'Actions',
+            ]}
+            rows={filtered.map((i) => [
+              i._id,
+              i.invoiceNumber,
+              i.customerId?.customerName || '-',
+              money(i.subtotal),
+              money(i.gst),
+              <strong key="total" className="amt-strong">
+                {money(i.grandTotal)}
+              </strong>,
+              <div key="actions" className="row-actions">
+                <a
+                  className="btn-pdf"
+                  href={`/api/invoices/${i._id}/pdf`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Download size={14} />
+                  Download PDF
+                </a>
+                <button
+                  type="button"
+                  className="btn-mail"
+                  disabled={sendingId === i._id}
+                  onClick={() => handleSendEmail(i._id)}
+                >
+                  <Mail size={14} />
+                  {sendingId === i._id ? 'Sending...' : 'Send email'}
+                </button>
+              </div>,
+            ])}
+          />
+        </div>
+      </section>
+    </div>
+  );
 }
