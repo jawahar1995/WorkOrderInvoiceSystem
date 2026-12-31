@@ -9,7 +9,7 @@ import {
 import api, { money } from '../services/api.js';
 import useData from '../components/useData.js';
 import Table from '../components/Table.jsx';
-import './css/Invoices.css';
+import '../css/Invoices.css';
 
 export default function Invoices() {
   const { data, message, run } = useData('/invoices');
