@@ -384,6 +384,17 @@
   overflow: auto;
 }
 
+.dashboard .row.tables .table-scroll {
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard .row.tables .table-scroll::-webkit-scrollbar {
+  display: none;
+}
+
 .dashboard .donutRow {
   display: flex;
   align-items: center;
