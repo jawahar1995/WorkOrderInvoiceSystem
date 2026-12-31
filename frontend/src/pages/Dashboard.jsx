@@ -187,10 +187,9 @@ export default function Dashboard() {
           <div className="table-scroll">
             <Table
               empty="No work orders yet."
-              head={['WO ID', 'Customer', 'Service', 'Service Date', 'Total Amount', 'Status']}
+              head={['Customer', 'Service', 'Service Date', 'Total Amount', 'Status']}
               rows={orders.data.slice(0, 5).map((o) => [
                 o._id,
-                o.woNumber || '-',
                 o.customerId?.customerName || '-',
                 o.service,
                 date(o.serviceDate),
@@ -206,14 +205,13 @@ export default function Dashboard() {
           <div className="table-scroll">
             <Table
               empty="No invoices yet."
-              head={['Invoice No', 'Work Order', 'Customer', 'Amount', 'Status']}
+              head={['Invoice No', 'Customer', 'Amount']}
               rows={invoices.data.slice(0, 5).map((i) => [
                 i._id,
                 i.invoiceNumber,
-                i.workOrderId?.woNumber || '-',
                 i.customerId?.customerName || '-',
                 money(i.grandTotal),
-                pill(isOverdue(i) ? 'Overdue' : i.status),
+                // pill(isOverdue(i) ? 'Overdue' : i.status),
               ])}
             />
           </div>
